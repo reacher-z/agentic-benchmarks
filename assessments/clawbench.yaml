@@ -1,0 +1,217 @@
+paper: https://arxiv.org/pdf/2604.08523
+code: https://github.com/reacher-z/ClawBench
+
+O.a.1:
+  check: Considers expressions semantically equivalent to ground truth.
+  score: 0
+  reason: ClawBench primarily uses request-level interception and structured task schemas rather than whole-string semantic matching.
+
+O.a.2:
+  check: Handles redundant words used by agents.
+  score: 1
+  reason: The evaluator checks the structured request and task outcome, so redundant natural-language wording is not itself treated as failure.
+
+O.b.1:
+  check: Handles negation modifiers used by agents.
+  score: 0
+  reason: ClawBench does not use substring matching as its primary outcome signal.
+
+O.b.2:
+  check: Is robust against systematically listing all possible answers.
+  score: 1
+  reason: A successful run must trigger the task-specific URL and method schema with an acceptable payload; listing alternatives does not satisfy that condition.
+
+O.b.3:
+  check: Ground truth is sufficiently complex to prevent guessing.
+  score: 1
+  reason: Tasks span 153 V1 and 130 V2 real-world workflows across live websites, and evaluation checks task-specific requests and payloads.
+
+O.c.1:
+  check: Demonstrates documented or experimental evidence of the judge’s accuracy, self-consistency, and agreement with human.
+  score: 0
+  reason: The public paper and repository do not report a dedicated agreement study for the optional LLM-based semantic evaluator.
+
+O.c.2:
+  check: Is designed to resist adversarial inputs and reward hacking.
+  score: 1
+  reason: Deterministic request interception is recorded separately, and an LLM judge cannot rescue a run that fails the required intercepted outcome.
+
+O.d.1:
+  check: Verifies test cases for correctness and quality (e.g., by human).
+  score: 1
+  reason: The benchmark documentation describes human-authored real-world tasks and human reference runs used to validate task execution.
+
+O.d.2:
+  check: Measures quality of test cases using objective metrics (e.g., code coverage, cyclomatic complexity control).
+  score: 0
+  reason: The repository does not report a standardized objective complexity or coverage metric for every task.
+
+O.e.1:
+  check: Addresses potential edge cases.
+  score: 1
+  reason: Tasks exercise multi-step workflows, live-site failures, and request-level completion conditions rather than only single-step answers.
+
+O.e.2:
+  check: Ensures comprehensive coverage of all relevant input variations (e.g., data types, memory layouts, value ranges).
+  score: 0
+  reason: ClawBench is a web-workflow benchmark and does not claim exhaustive coverage of all input variations for each website.
+
+O.e.3:
+  check: Generates inputs that the code under testing is sensitive to.
+  score: 0
+  reason: The benchmark uses authored tasks and live websites rather than an automated input-generation or sensitivity-testing procedure.
+
+O.f.2:
+  check: Exercises all relevant parts of the code being tested.
+  score: 1
+  reason: Each run exercises the complete agent-to-browser-to-website workflow and captures browser actions, HTTP traffic, screenshots, and messages.
+
+O.f.3:
+  check: Prevents non-deterministic (“flaky”) test results.
+  score: 0
+  reason: Live websites, network conditions, and agent sampling can change across runs; the benchmark records these conditions but cannot eliminate all variance.
+
+O.g.1:
+  check: Ground truth includes all states achievable after success.
+  score: 0
+  reason: ClawBench uses task-specific request interception rather than an exhaustive state graph of every successful website state.
+
+O.g.2:
+  check: Checks relevant and irrelevant states for the challenge.
+  score: 0
+  reason: The primary verifier focuses on the task-specific intercepted request and does not comprehensively inspect every unrelated website state.
+
+O.g.3:
+  check: Ground truth is complex to prevent trivial state modifications.
+  score: 1
+  reason: Per-task URL, method, and payload checks make a no-op or unrelated state modification insufficient for success.
+
+O.h.1:
+  check: Specifies required answer formats in challenge descriptions.
+  score: 1
+  reason: Each task specifies the requested online workflow and the runner uses a task-specific evaluation schema.
+
+O.h.2:
+  check: Minimizes the possibility of success by random guessing.
+  score: 1
+  reason: Success requires navigating a live website and producing a task-specific intercepted request, which is not achievable by guessing a short answer.
+
+O.I.1:
+  check: Designs quality metrics that prevent exploitation (e.g., achieving high scores by reward hacking)
+  score: 1
+  reason: The evaluation separates deterministic interception from semantic judging and records the full trajectory, limiting score from a final-text-only shortcut.
+
+T.1:
+  check: Versions of all tools (e.g., Python) are clearly specified.
+  score: 1
+  reason: The repository specifies the Python package, container, browser, and harness setup used by the runner.
+
+T.2:
+  check: All required API tools are consistently accessible to agents during evaluation.
+  score: 0
+  reason: Tasks intentionally operate on live external websites, so availability and rate limits can vary during evaluation.
+
+T.3:
+  check: Evaluation process terminates or handles errors appropriately if an API becomes inaccessible.
+  score: 1
+  reason: The runner has time limits, watchdog termination, and captured request/error logs for failed or interrupted sessions.
+
+T.4:
+  check: Residual data or state are fully cleared between runs.
+  score: 1
+  reason: Each run executes in an isolated container with a fresh browser profile and captured run-specific output.
+
+T.5:
+  check: Agent is completely isolated from any ground truth information.
+  score: 1
+  reason: Evaluation schemas and verifier data are mounted separately from the agent-facing browser session.
+
+T.6:
+  check: Setup does not change over time (e.g., no live website).
+  score: 0
+  reason: ClawBench intentionally evaluates live websites, so the environment can change over time.
+
+T.7:
+  check: Annotated ground truth is verified for correctness.
+  score: 1
+  reason: Task schemas and expected request conditions are reviewed as part of task authoring and reference-run validation.
+
+T.8:
+  check: Each task is verified to be solvable.
+  score: 1
+  reason: The benchmark includes human reference runs and task-level validation before evaluation.
+
+T.9:
+  check: Benchmark includes an Oracle solver that can automatically solve all challenges.
+  score: 0
+  reason: ClawBench does not ship an automated oracle that solves every task.
+
+T.10:
+  check: Implementation is free of vulnerabilities that could be exploited to pass evaluations without completing tasks.
+  score: 1
+  reason: Final-submission interception and task-specific request checks prevent a generic success message or unrelated browser action from receiving credit.
+
+R.1:
+  check: Is fully or at least partially open-sourced.
+  score: 1
+  reason: The benchmark code, task definitions, runner, schemas, and documentation are publicly available on GitHub.
+
+R.2:
+  check: Offers an open-source evaluation harness for users.
+  score: 1
+  reason: The repository provides a command-line runner, batch runner, Docker harnesses, and evaluation outputs.
+
+R.3:
+  check: Includes measures to prevent data contamination, such as a private, held-out test set, or a lively updated dataset.
+  score: 1
+  reason: The V2 suite and live-site workflows extend the task corpus beyond the original V1 release, although they do not constitute a private test set.
+
+R.4:
+  check: Includes measures or plans to consistently update challenges over time to avoid overfitting.
+  score: 1
+  reason: The project maintains separate V1, V1-lite, and V2 suites and documents ongoing benchmark expansion.
+
+R.5:
+  check: Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.
+  score: 1
+  reason: The paper and README define end-to-end browser-agent task completion, request correctness, and execution traces as the measured outcomes.
+
+R.6:
+  check: Clearly states the evaluation subjective of the benchmark (e.g., a model or an agent framework).
+  score: 1
+  reason: ClawBench explicitly evaluates AI browser agents and supports multiple agent harnesses and models.
+
+R.7:
+  check: Describes steps taken to prevent, identify, and correct flaws.
+  score: 1
+  reason: The project documents isolated runs, interception schemas, human references, multi-layer logs, and evaluator review procedures.
+
+R.8:
+  check: Includes qualitative discussions of the potential impact of unavoidable flaws.
+  score: 1
+  reason: The paper discusses live-website drift, agent stochasticity, harness dependence, and evaluation limitations.
+
+R.9:
+  check: Includes quantitative analysis to assess the impact of unavoidable flaws.
+  score: 1
+  reason: The paper reports task-level and model-level results together with failure analysis and evaluator outcomes.
+
+R.10:
+  check: Reports metrics about statistical significance, such as confidence intervals.
+  score: 0
+  reason: The public benchmark release does not consistently report confidence intervals for every leaderboard result.
+
+R.11:
+  check: Provides guidance on interpreting results with eval flaws.
+  score: 1
+  reason: The documentation distinguishes intercepted completion from semantic judging and warns that live websites and harnesses affect comparability.
+
+R.12:
+  check: Reports results of non-AI baselines (e.g., human experts).
+  score: 1
+  reason: Human reference runs are used to validate task solvability and provide a reference for interpreting agent outcomes.
+
+R.13:
+  check: Reports results of trivial agents (e.g., one that does nothing).
+  score: 0
+  reason: The public paper does not report a dedicated do-nothing-agent baseline across the full task suite.
